@@ -1,28 +1,51 @@
-# Rack Visualizer
+# IBEE Rack Viewer
 
-Phase 2 complete internal datacenter rack visualizer for the Remix-based DC ops portal.
+A browser-based prototype for arranging data-centre racks and planning the equipment inside them. It has a 3D cage overview and a 2D view of each 42U rack.
 
-## Run
+## Try it locally
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-## Route
+Open the local URL printed by Vite and go to `/ops/rack-visualizer`. The 3D view needs a browser with WebGL support.
 
-- `/ops/rack-visualizer`
+To check the TypeScript or create a production build:
 
-## Mock API Replacement Points
+```bash
+npm run typecheck
+npm run build
+npm start
+```
 
-- Real cage layout API: `app/features/rack-visualizer/api/mock-data.ts` via `getCageLayout()`
-- Real inventory API: `app/features/rack-visualizer/api/mock-data.ts` via `getInventoryDefinitions()`
-- Real rack detail API: `app/features/rack-visualizer/api/mock-data.ts` via `getRackById()` / `getAllRacks()`
-- Route loader seam: `app/routes/ops.rack-visualizer.tsx`
+## What to try
 
-## Phase 3 Hook Points
+- Change the cage dimensions, row count and racks per row. The layout checks whether the racks fit inside the available space.
+- Select a rack to open its equipment view.
+- Add servers, switches, storage or reserved slots. Placement checks prevent new items from overlapping occupied rack units.
+- Rename racks, edit equipment labels and remove items.
+- Add connections to switches and inspect rack occupancy and estimated power use.
 
-- Cage scene overlays and topology rendering: `app/features/rack-visualizer/components/CageScene.tsx`
-- Rack selection behavior and URL-linked transitions: `app/features/rack-visualizer/components/RackVisualizerShell.tsx`
-- Rack occupancy planning and validation helpers: `app/features/rack-visualizer/utils/slot-planning.ts`
-- Rack detail editing surface for non-sequential workflows: `app/features/rack-visualizer/components/RackDetailView.tsx`
+## Current limits
+
+This version uses sample racks and equipment from `app/features/rack-visualizer/api/mock-data.ts`. It does not read live inventory or power measurements. Power figures are estimates based on the sample equipment definitions.
+
+Changes are held in memory and reset when the page is reloaded. There is no database connection or sign-in flow in this version.
+
+## Code guide
+
+The feature lives in `app/features/rack-visualizer/`:
+
+- `components/RackVisualizerWorkspace.tsx` connects the layout controls, 3D scene and selected rack.
+- `components/CageScene.tsx` renders the cage and racks.
+- `components/Rack2DDiagram.tsx` draws the rack units and equipment controls.
+- `utils/cage-layout.ts` calculates rack positions and checks cage dimensions.
+- `utils/slot-planning.ts` tracks occupied units and checks equipment placement.
+- `state/rack-visualizer-store.ts` stores the current selections, equipment and connections.
+
+The route loader is in `app/routes/ops.rack-visualizer.tsx`.
+
+## Libraries and assets
+
+Built with React, Remix, TypeScript, React Three Fiber, Drei, Zustand and Tailwind CSS. The equipment illustrations in `Rack2DDiagram.tsx` currently load SVGs from [PATCHBOX Rack Planner](https://rack-planner.patchbox.com/); those illustrations are third-party assets, not original artwork from this project.
